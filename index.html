@@ -1337,6 +1337,44 @@
             cursor: pointer;
         }
 
+        /* ===== التبويبات الجديدة ===== */
+        .docs-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 14px; }
+        .docs-tier { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px; font: inherit; font-weight: 800; font-size: 0.85rem; color: #334155; cursor: pointer; text-align: center; }
+        .docs-tier small { display: block; font-weight: 600; color: #64748b; margin-top: 2px; }
+        .docs-tier.active { background: #ecfdf5; border-color: #047857; color: #065f46; }
+        .docs-group-title { margin: 14px 0 6px; padding: 6px 10px; border-radius: 8px; background: #e0f2fe; color: #075985; font-weight: 800; font-size: 0.85rem; }
+        .docs-group-title.red { background: #fee2e2; color: #b91c1c; }
+        .docs-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 4px; border-bottom: 1px solid #eef2f7; font-size: 0.92rem; line-height: 1.7; cursor: pointer; }
+        .docs-item input { width: 20px; height: 20px; margin-top: 4px; accent-color: #047857; flex: 0 0 auto; }
+        .docs-item.red span { color: #b91c1c; font-weight: 700; }
+        .docs-item.done span { text-decoration: line-through; color: #94a3b8; }
+        .docs-progress { margin: 8px 0 4px; font-weight: 800; color: #065f46; font-size: 0.9rem; }
+        .docs-meta { color: #475569; font-size: 0.85rem; margin-bottom: 6px; }
+        .rem-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        .rem-card { border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; margin-top: 10px; background: #fff; }
+        .rem-card.due { border-color: #f59e0b; background: #fffbeb; }
+        .rem-card.late { border-color: #ef4444; background: #fef2f2; }
+        .rem-card.done { opacity: .6; }
+        .rem-title { font-weight: 800; }
+        .rem-meta { color: #475569; font-size: .84rem; margin-top: 2px; }
+        .rem-badge { display: inline-block; font-size: .75rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: #e2e8f0; color: #334155; margin-inline-start: 6px; }
+        .rem-badge.late { background: #fecaca; color: #b91c1c; }
+        .rem-badge.today { background: #fde68a; color: #92400e; }
+        .rem-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+        .nav-count { background: #ef4444; color: #fff; border-radius: 99px; padding: 0 6px; font-size: .72rem; margin-inline-start: 4px; }
+        .ai-chat { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; min-height: 180px; overflow-y: auto; padding: 4px 2px 10px; }
+        .ai-msg { max-width: 88%; padding: 9px 12px; border-radius: 14px; line-height: 1.8; font-size: .92rem; white-space: pre-wrap; }
+        .ai-msg.bot { background: #ecfdf5; color: #064e3b; align-self: flex-start; border-bottom-right-radius: 4px; }
+        .ai-msg.me { background: #e0f2fe; color: #0c4a6e; align-self: flex-end; border-bottom-left-radius: 4px; }
+        .ai-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+        .ai-chips button { font: inherit; font-size: .78rem; font-weight: 700; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 99px; padding: 5px 10px; cursor: pointer; color: #334155; }
+        .ai-form { display: flex; gap: 8px; align-items: stretch; }
+        .ai-form .field-input { flex: 1; min-width: 0; }
+        .ai-icon { width: 46px; border: 0; border-radius: 12px; font-size: 1.1rem; cursor: pointer; background: #e2e8f0; }
+        .ai-icon.send { background: #065f46; color: #fff; }
+        .ai-icon.listening { background: #ef4444; color: #fff; animation: aiPulse 1s infinite; }
+        @keyframes aiPulse { 50% { opacity: .55; } }
+        .ai-speak { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: .85rem; color: #475569; }
     </style>
 </head>
 <body>
@@ -1475,6 +1513,9 @@
             <button type="button" id="tabBtnRequests" class="nav-tab-btn" data-tab="requestsTab">⏳ طلبات العملاء</button>
             <button type="button" id="tabBtnCalc" class="nav-tab-btn" data-tab="calcTab">🧮 حاسبة القسط</button>
             <button type="button" id="tabBtnPdfTools" class="nav-tab-btn" data-tab="pdfToolsTab">📄 تحويل صور إلى PDF وضغط ملفات</button>
+            <button type="button" id="tabBtnDocs" class="nav-tab-btn" data-tab="docsTab">📑 الأوراق المطلوبة للتمويل</button>
+            <button type="button" id="tabBtnRemind" class="nav-tab-btn" data-tab="remindTab">⏰ التذكيرات</button>
+            <button type="button" id="tabBtnAi" class="nav-tab-btn" data-tab="aiTab">🎙️ المساعد الذكي</button>
             <button type="button" id="tabBtnAddEmp" class="nav-tab-btn hidden" data-tab="addEmpTab">➕ إضافة موظف</button>
             <button type="button" id="tabBtnEmpDb" class="nav-tab-btn hidden" data-tab="empDbTab">👥 قاعدة الموظفين</button>
         </div>
@@ -1869,6 +1910,102 @@
                         </button>
                     </div>
                     <button type="button" id="applyScannerEditBtn" class="dock-check-btn" title="حفظ التعديلات">✓</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب الأوراق المطلوبة للتمويل -->
+        <div id="docsTab" class="hidden">
+            <div class="calculator-card">
+                <header class="card-header">
+                    <div class="top-signature"><span>فوري للتمويل  الأوراق المطلوبة</span></div>
+                    <h1>الأوراق المطلوبة للتمويل</h1>
+                    <p>اختر نوع التمويل وقيمة القرض لتظهر قائمة المستندات</p>
+                </header>
+                <div class="card-body">
+                    <div class="sub-tabs">
+                        <button type="button" id="docsModeNormal" class="nav-tab-btn active">الريسك العادي</button>
+                        <button type="button" id="docsModeFast" class="nav-tab-btn">الفاست تراك</button>
+                    </div>
+                    <div id="docsTiers" class="docs-tiers"></div>
+                    <div id="docsBody"></div>
+                    <div class="actions-row">
+                        <button type="button" id="docsCopyBtn" class="reset-btn">📋 نسخ القائمة</button>
+                        <button type="button" id="docsWaBtn" class="whatsapp-btn">إرسال للعميل واتساب</button>
+                        <button type="button" id="docsResetBtn" class="reset-btn">مسح العلامات</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب التذكيرات -->
+        <div id="remindTab" class="hidden">
+            <div class="calculator-card">
+                <header class="card-header">
+                    <div class="top-signature"><span>فوري للتمويل  التذكيرات</span></div>
+                    <h1>تذكيراتي</h1>
+                    <p>تذكير بمتابعة العملاء، يظهر لك إشعار في وقته</p>
+                </header>
+                <div class="card-body">
+                    <form id="remForm">
+                        <div class="form-group">
+                            <label for="remTitle" class="input-label">التذكير بإيه؟</label>
+                            <input type="text" id="remTitle" class="field-input" placeholder="مثال: متابعة استكمال المستندات" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="remClient" class="input-label">اسم العميل (اختياري)</label>
+                            <input type="text" id="remClient" class="field-input" placeholder="اسم العميل">
+                        </div>
+                        <div class="form-group">
+                            <label for="remPhone" class="input-label">رقم العميل (اختياري)</label>
+                            <input type="tel" id="remPhone" class="field-input" placeholder="01xxxxxxxxx" inputmode="numeric" maxlength="11">
+                        </div>
+                        <div class="form-group">
+                            <label for="remWhen" class="input-label">الموعد</label>
+                            <input type="datetime-local" id="remWhen" class="field-input" required>
+                            <div class="rem-quick">
+                                <button type="button" class="reset-btn" data-addmin="60">بعد ساعة</button>
+                                <button type="button" class="reset-btn" data-addmin="180">بعد 3 ساعات</button>
+                                <button type="button" class="reset-btn" data-tomorrow="10">بكرة 10 ص</button>
+                                <button type="button" class="reset-btn" data-addmin="4320">بعد 3 أيام</button>
+                                <button type="button" class="reset-btn" data-addmin="10080">بعد أسبوع</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="remNote" class="input-label">ملاحظة (اختياري)</label>
+                            <input type="text" id="remNote" class="field-input" placeholder="أي تفاصيل تفيدك وقت التذكير">
+                        </div>
+                        <button type="submit" class="primary-action-btn">إضافة التذكير</button>
+                        <button type="button" id="remNotifBtn" class="reset-btn" style="margin-top:10px;width:100%">تفعيل إشعارات التذكير</button>
+                        <div id="remStatus" class="status-text"></div>
+                    </form>
+                </div>
+            </div>
+            <div class="calculator-card">
+                <div class="card-body">
+                    <h2 class="section-title"><span class="section-title-dot"></span> القائمة <span id="remCount" class="count-badge">0</span></h2>
+                    <div id="remList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب المساعد الذكي -->
+        <div id="aiTab" class="hidden">
+            <div class="calculator-card">
+                <header class="card-header">
+                    <div class="top-signature"><span>فوري للتمويل  المساعد</span></div>
+                    <h1>🎙️ المساعد الذكي</h1>
+                    <p>اسأل بالكتابة أو بالصوت، والمساعد يرد عليك ويقرأ الرد</p>
+                </header>
+                <div class="card-body">
+                    <div id="aiChat" class="ai-chat" aria-live="polite"></div>
+                    <div id="aiChips" class="ai-chips"></div>
+                    <form id="aiForm" class="ai-form">
+                        <input type="text" id="aiInput" class="field-input" placeholder="اكتب سؤالك هنا..." autocomplete="off">
+                        <button type="button" id="aiMicBtn" class="ai-icon" aria-label="تكلم">🎤</button>
+                        <button type="submit" class="ai-icon send" aria-label="إرسال">➤</button>
+                    </form>
+                    <label class="ai-speak"><input type="checkbox" id="aiSpeakChk" checked> قراءة الردود بصوت عالٍ</label>
                 </div>
             </div>
         </div>
@@ -3140,6 +3277,9 @@
                 requestsTab: 'tabBtnRequests',
                 calcTab: 'tabBtnCalc',
                 pdfToolsTab: 'tabBtnPdfTools',
+                docsTab: 'tabBtnDocs',
+                remindTab: 'tabBtnRemind',
+                aiTab: 'tabBtnAi',
                 addEmpTab: 'tabBtnAddEmp',
                 empDbTab: 'tabBtnEmpDb'
             };
@@ -3161,6 +3301,9 @@
             document.getElementById('tabBtnRequests').addEventListener('click', () => switchTab('requestsTab'));
             document.getElementById('tabBtnCalc').addEventListener('click', () => switchTab('calcTab'));
             document.getElementById('tabBtnPdfTools').addEventListener('click', () => switchTab('pdfToolsTab'));
+            document.getElementById('tabBtnDocs').addEventListener('click', () => switchTab('docsTab'));
+            document.getElementById('tabBtnRemind').addEventListener('click', () => switchTab('remindTab'));
+            document.getElementById('tabBtnAi').addEventListener('click', () => switchTab('aiTab'));
             document.getElementById('tabBtnAddEmp').addEventListener('click', () => switchTab('addEmpTab'));
             document.getElementById('tabBtnEmpDb').addEventListener('click', () => switchTab('empDbTab'));
 
@@ -3331,6 +3474,7 @@
                 document.getElementById('tabBtnRequests').classList.remove('hidden');
                 document.getElementById('tabBtnCalc').classList.remove('hidden');
                 document.getElementById('tabBtnPdfTools').classList.remove('hidden');
+                ['tabBtnDocs','tabBtnRemind','tabBtnAi'].forEach(i => document.getElementById(i).classList.remove('hidden'));
                 document.getElementById('tabBtnAddEmp').classList.toggle('hidden', !isManager);
                 document.getElementById('tabBtnEmpDb').classList.toggle('hidden', !isManager);
                 document.getElementById('visitEntryCard').classList.toggle('hidden', isManager);
@@ -4150,6 +4294,280 @@
                     } catch (_) {}
                 }
             }
+
+            /* ================= الأوراق المطلوبة + التذكيرات + المساعد ================= */
+            const $id = (i) => document.getElementById(i);
+            const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (_) { return d; } };
+            const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+
+            /* ---------- بيانات الأوراق (منقولة من الجدول) ---------- */
+            const FAST_COMMON = ['سجل تجاري + بطاقة ضريبية + عقد إيجار', 'لوكيشن النشاط', 'شيكات بريدية', 'ميزانية'];
+            const FAST_SUPPORT = ['كشف حساب مكنة فوري أو أي مكنة أخرى آخر 3 شهور', 'كشف حساب بنكي آخر 6 شهور من البنك أو ATM أو إنستا باي', 'معاملات المحفظة الإلكترونية كاش'];
+            const DOCS = {
+                normal: [
+                    { key: 'n1', label: 'أكثر من 1,000,000', groups: [
+                        { items: ['سجل تجاري + بطاقة ضريبية + عقد إيجار السجل', 'بطاقة عميل وضمان', 'مسحوبات آخر 6 شهور أو فواتير موردين بختم ضريبي', 'كشف حساب بنكي لمدة سنة + شيكات بنكية', 'بيانات الموردين', 'ممتلكات إن وجدت'] },
+                        { title: 'شغل المحاسب القانوني', items: ['القوائم المالية (الميزانيات) لآخر 3 سنوات', 'وثيقة بيانات', 'موقف ضريبي', 'موقف تأميني', 'كارنيه المحاسب القانوني'] }
+                    ] },
+                    { key: 'n2', label: 'من 500,000 حتى 1,000,000', groups: [
+                        { items: ['سجل تجاري + بطاقة ضريبية + عقد إيجار', 'بطاقة عميل وضمان', 'مسحوبات أو فواتير مشتريات آخر 3 شهور', 'كشف حساب آخر 6 شهور + شيكات', 'بيانات موردين', 'أوراق ممتلكات العميل (إن وجدت)'] },
+                        { title: 'شغل المحاسب القانوني', items: ['ميزانية 2025', 'آخر موقف ضريبي', 'آخر موقف تأميني', 'وثيقة بيانات ممول'] }
+                    ] }
+                ],
+                fast: [
+                    { key: 'fa', label: 'A — حتى 1 مليون', renew: 'عملاء التجديد: حتى 65%', groups: [
+                        { items: ['بطاقة عميل + 2 ضمان + واحد ضامن بشيكات + إثبات سكن', FAST_COMMON[0], 'فواتير شراء + بيع آخر 3 شهور', FAST_COMMON[1], 'شيكات بريدية', 'ميزانية', 'فواتير شراء ضريبية آخر 3 شهور + مستند دعم'] },
+                        { title: 'مستندات دعم', red: true, items: FAST_SUPPORT }
+                    ] },
+                    { key: 'fb', label: 'B — حتى 700 ألف', renew: 'عملاء التجديد: حتى 50%', groups: [
+                        { items: ['بطاقة عميل + 2 ضمان + واحد ضامن بشيكات + إثبات سكن', FAST_COMMON[0], 'فواتير شراء + بيع آخر 3 شهور', FAST_COMMON[1], 'شيكات بريدية', 'ميزانية', 'فواتير شراء ضريبية آخر 3 شهور + مستند دعم'] },
+                        { title: 'مستندات دعم', red: true, items: FAST_SUPPORT }
+                    ] },
+                    { key: 'fc', label: 'C — من 350 حتى 500 ألف', renew: 'عملاء التجديد: حتى 40%', groups: [
+                        { items: ['بطاقة عميل + 2 ضمان + واحد ضامن بشيكات + إثبات سكن', FAST_COMMON[0], 'فواتير شراء + بيع آخر 3 شهور تظهر اسم ورقم المورد', FAST_COMMON[1], 'شيكات بريدية'] },
+                        { title: 'مستندات دعم', red: true, items: ['مستند دعم إن وجدت'].concat(FAST_SUPPORT) }
+                    ] }
+                ]
+            };
+            let docsMode = 'normal', docsKey = 'n1';
+            let docsChecks = lsGet('fawry_docs_checks', {});
+            const docsCur = () => DOCS[docsMode].find((t) => t.key === docsKey) || DOCS[docsMode][0];
+            function docsPlainText() {
+                const t = docsCur();
+                const mode = docsMode === 'fast' ? 'فاست تراك' : 'ريسك عادي';
+                let out = `📑 الأوراق المطلوبة للتمويل (${mode} — ${t.label})\n`;
+                if (t.renew) out += t.renew + '\n';
+                t.groups.forEach((g) => {
+                    if (g.title) out += `\n${g.title}:\n`;
+                    g.items.forEach((it) => { out += `• ${it}\n`; });
+                });
+                return out.trim();
+            }
+            function renderDocs() {
+                $id('docsModeNormal').classList.toggle('active', docsMode === 'normal');
+                $id('docsModeFast').classList.toggle('active', docsMode === 'fast');
+                if (!DOCS[docsMode].some((t) => t.key === docsKey)) docsKey = DOCS[docsMode][0].key;
+                $id('docsTiers').innerHTML = DOCS[docsMode].map((t) => `<button type="button" class="docs-tier ${t.key === docsKey ? 'active' : ''}" data-tier="${t.key}">${escapeHTML(t.label)}${t.renew ? `<small>${escapeHTML(t.renew)}</small>` : ''}</button>`).join('');
+                const t = docsCur(); const st = docsChecks[t.key] || {};
+                let total = 0, done = 0, html = '';
+                t.groups.forEach((g, gi) => {
+                    if (g.title) html += `<div class="docs-group-title ${g.red ? 'red' : ''}">${escapeHTML(g.title)}</div>`;
+                    g.items.forEach((it, ii) => {
+                        const id = gi + '-' + ii; total++; if (st[id]) done++;
+                        html += `<label class="docs-item ${g.red ? 'red' : ''} ${st[id] ? 'done' : ''}"><input type="checkbox" data-doc="${id}" ${st[id] ? 'checked' : ''}><span>${escapeHTML(it)}</span></label>`;
+                    });
+                });
+                $id('docsBody').innerHTML = `<div class="docs-progress">تم تجهيز ${done} من ${total}</div>` + html;
+                $id('docsTiers').querySelectorAll('[data-tier]').forEach((b) => b.addEventListener('click', () => { docsKey = b.dataset.tier; renderDocs(); }));
+                $id('docsBody').querySelectorAll('[data-doc]').forEach((c) => c.addEventListener('change', () => {
+                    docsChecks[t.key] = docsChecks[t.key] || {}; docsChecks[t.key][c.dataset.doc] = c.checked; lsSet('fawry_docs_checks', docsChecks); renderDocs();
+                }));
+            }
+            $id('docsModeNormal').addEventListener('click', () => { docsMode = 'normal'; docsKey = 'n1'; renderDocs(); });
+            $id('docsModeFast').addEventListener('click', () => { docsMode = 'fast'; docsKey = 'fa'; renderDocs(); });
+            $id('docsCopyBtn').addEventListener('click', async () => {
+                try { await navigator.clipboard.writeText(docsPlainText()); showInAppToast('تم النسخ', 'قائمة الأوراق اتنسخت.'); }
+                catch (_) { prompt('انسخ القائمة:', docsPlainText()); }
+            });
+            $id('docsWaBtn').addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent(docsPlainText()), '_blank', 'noopener'));
+            $id('docsResetBtn').addEventListener('click', () => { delete docsChecks[docsCur().key]; lsSet('fawry_docs_checks', docsChecks); renderDocs(); });
+            renderDocs();
+
+            /* ---------- التذكيرات ---------- */
+            let reminders = lsGet('fawry_reminders', []);
+            const saveRem = () => lsSet('fawry_reminders', reminders);
+            const LN = () => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
+            const nid = (r) => (parseInt(String(r.id).replace(/\D/g, '').slice(-9), 10) || 1);
+            async function nativeSchedule(r) {
+                const ln = LN(); if (!ln || r.done || r.at <= Date.now()) return;
+                try {
+                    await ln.schedule({ notifications: [{ id: nid(r), title: '⏰ ' + r.title, body: [r.client, r.note].filter(Boolean).join(' — ') || 'حان موعد التذكير', schedule: { at: new Date(r.at), allowWhileIdle: true } }] });
+                } catch (_) {}
+            }
+            async function nativeCancel(r) { const ln = LN(); if (!ln) return; try { await ln.cancel({ notifications: [{ id: nid(r) }] }); } catch (_) {} }
+            const pad2 = (n) => String(n).padStart(2, '0');
+            const toLocalInput = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+            const fmtWhen = (ms) => new Date(ms).toLocaleString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+            function addReminder(o) {
+                const r = Object.assign({ id: 'r' + Date.now() + Math.floor(Math.random() * 100), done: false, notified: false }, o);
+                reminders.push(r); saveRem(); nativeSchedule(r); renderReminders(); return r;
+            }
+            function renderReminders() {
+                const now = Date.now(); const startDay = new Date(); startDay.setHours(0, 0, 0, 0); const endDay = startDay.getTime() + 86400000;
+                const list = reminders.slice().sort((a, b) => (a.done - b.done) || (a.at - b.at));
+                $id('remCount').textContent = reminders.filter((r) => !r.done).length;
+                $id('remList').innerHTML = list.length ? list.map((r) => {
+                    const late = !r.done && r.at < now, today = !r.done && !late && r.at < endDay;
+                    const tel = normalizePhone(r.phone || ''); const wa = tel.startsWith('0') ? '2' + tel : tel;
+                    return `<div class="rem-card ${r.done ? 'done' : late ? 'late' : today ? 'due' : ''}">
+                        <div class="rem-title">${escapeHTML(r.title)}${late ? '<span class="rem-badge late">متأخر</span>' : today ? '<span class="rem-badge today">النهاردة</span>' : ''}${r.done ? '<span class="rem-badge">تم</span>' : ''}</div>
+                        <div class="rem-meta">🕒 ${escapeHTML(fmtWhen(r.at))}${r.client ? ' · 👤 ' + escapeHTML(r.client) : ''}${r.phone ? ' · ' + escapeHTML(r.phone) : ''}</div>
+                        ${r.note ? `<div class="rem-meta">📝 ${escapeHTML(r.note)}</div>` : ''}
+                        <div class="rem-acts">
+                            ${r.done ? `<button type="button" class="reset-btn" data-ract="undo" data-id="${r.id}">إرجاع</button>` : `<button type="button" class="reset-btn" data-ract="done" data-id="${r.id}">✔ تم</button><button type="button" class="reset-btn" data-ract="snooze" data-id="${r.id}">تأجيل يوم</button>`}
+                            ${tel ? `<a class="reset-btn" style="text-decoration:none" href="tel:${escapeHTML(tel)}">📞</a><a class="whatsapp-btn" target="_blank" rel="noopener" href="https://wa.me/${escapeHTML(wa)}">واتساب</a>` : ''}
+                            <button type="button" class="delete-visit-btn" data-ract="del" data-id="${r.id}">حذف</button>
+                        </div></div>`;
+                }).join('') : '<p style="color:#64748b;text-align:center;padding:14px">لا توجد تذكيرات</p>';
+                $id('remList').querySelectorAll('[data-ract]').forEach((b) => b.addEventListener('click', () => {
+                    const r = reminders.find((x) => x.id === b.dataset.id); if (!r) return;
+                    const a = b.dataset.ract;
+                    if (a === 'done') { r.done = true; nativeCancel(r); }
+                    else if (a === 'undo') { r.done = false; r.notified = r.at < Date.now(); nativeSchedule(r); }
+                    else if (a === 'snooze') { r.at += 86400000; r.notified = false; nativeCancel(r).then(() => nativeSchedule(r)); }
+                    else if (a === 'del') { nativeCancel(r); reminders = reminders.filter((x) => x.id !== r.id); }
+                    saveRem(); renderReminders();
+                }));
+                const open = reminders.filter((r) => !r.done && r.at < endDay).length;
+                const btn = $id('tabBtnRemind'); if (btn) btn.innerHTML = '⏰ التذكيرات' + (open ? `<span class="nav-count">${open}</span>` : '');
+            }
+            function checkDue() {
+                const now = Date.now(); let fired = false;
+                reminders.forEach((r) => {
+                    if (!r.done && !r.notified && r.at <= now) {
+                        r.notified = true; fired = true;
+                        const body = [r.client, r.note].filter(Boolean).join(' — ') || 'حان موعد التذكير';
+                        showInAppToast('⏰ ' + r.title, body);
+                        if (!LN()) {
+                            try { if ('Notification' in window && Notification.permission === 'granted') { const n = new Notification('⏰ ' + r.title, { body, icon: './image_9208f7b4.jpg', dir: 'rtl', lang: 'ar' }); n.onclick = () => { window.focus(); switchTab('remindTab'); n.close(); }; } } catch (_) {}
+                        }
+                    }
+                });
+                if (fired) { saveRem(); renderReminders(); }
+            }
+            $id('remForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const at = new Date($id('remWhen').value).getTime();
+                if (!at || isNaN(at)) { $id('remStatus').textContent = 'اختار الموعد.'; return; }
+                addReminder({ title: $id('remTitle').value.trim(), client: $id('remClient').value.trim(), phone: $id('remPhone').value.trim(), note: $id('remNote').value.trim(), at, notified: at <= Date.now() });
+                $id('remForm').reset(); $id('remStatus').textContent = 'تمت إضافة التذكير ✓'; setTimeout(() => { $id('remStatus').textContent = ''; }, 2500);
+            });
+            document.querySelectorAll('[data-addmin]').forEach((b) => b.addEventListener('click', () => { $id('remWhen').value = toLocalInput(Date.now() + parseInt(b.dataset.addmin, 10) * 60000); }));
+            document.querySelectorAll('[data-tomorrow]').forEach((b) => b.addEventListener('click', () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(parseInt(b.dataset.tomorrow, 10), 0, 0, 0); $id('remWhen').value = toLocalInput(d.getTime()); }));
+            $id('remNotifBtn').addEventListener('click', async () => {
+                try {
+                    const ln = LN();
+                    if (ln) { await ln.requestPermissions(); reminders.forEach(nativeSchedule); $id('remStatus').textContent = 'تم طلب إذن الإشعارات.'; }
+                    else if ('Notification' in window) { const p = await Notification.requestPermission(); $id('remStatus').textContent = p === 'granted' ? 'الإشعارات مفعّلة ✓' : 'الإشعارات غير مفعّلة.'; updateNotificationButtonState(); }
+                } catch (_) {}
+            });
+            window.fawryAddReminderFor = function (name, phone) {
+                switchTab('remindTab'); $id('remClient').value = name || ''; $id('remPhone').value = (phone || '').slice(0, 11);
+                $id('remTitle').value = 'متابعة ' + (name || 'العميل'); $id('remWhen').value = toLocalInput(Date.now() + 86400000); $id('remTitle').focus();
+            };
+            /* زر «ذكّرني» على كروت الزيارات */
+            const visitsBox = $id('visitsContainer');
+            const addVisitRemindButtons = () => {
+                visitsBox.querySelectorAll('.visit-card').forEach((card) => {
+                    if (card.querySelector('.remind-btn')) return;
+                    const acts = card.querySelector('.visit-card-actions'); if (!acts) return;
+                    const txt = card.innerText;
+                    const nm = (txt.match(/اسم العميل:\s*(.*)/) || [])[1] || '';
+                    const ph = (txt.match(/رقم العميل:\s*(\d{11})/) || [])[1] || '';
+                    const b = document.createElement('button'); b.type = 'button'; b.className = 'reset-btn remind-btn'; b.textContent = '⏰ ذكّرني';
+                    b.addEventListener('click', () => window.fawryAddReminderFor(nm.trim(), ph));
+                    acts.insertBefore(b, acts.firstChild);
+                });
+            };
+            new MutationObserver(addVisitRemindButtons).observe(visitsBox, { childList: true });
+            renderReminders(); checkDue(); setInterval(checkDue, 15000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDue(); });
+            reminders.forEach(nativeSchedule);
+
+            /* ---------- المساعد الذكي (صوتي، بقواعد وبيانات التطبيق) ---------- */
+            const chatEl = $id('aiChat');
+            const aiSay = (txt, who) => {
+                const d = document.createElement('div'); d.className = 'ai-msg ' + who; d.textContent = txt; chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
+                if (who === 'bot' && $id('aiSpeakChk').checked && 'speechSynthesis' in window) {
+                    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.replace(/[•📑⏰✔🕒👤📝]/g, ' ')); u.lang = 'ar-EG'; u.rate = 0.95; speechSynthesis.speak(u); } catch (_) {}
+                }
+            };
+            const normAr = (s) => String(s).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
+            function parseAmount(q) {
+                let m = q.match(/(\d+(?:\.\d+)?)\s*(مليون|الف|الاف)/);
+                if (m) return parseFloat(m[1]) * (m[2] === 'مليون' ? 1e6 : 1e3);
+                if (/نص مليون/.test(q)) return 500000;
+                if (/مليون ونص/.test(q)) return 1500000;
+                if (/(^|\s)مليون(\s|$)/.test(q)) return 1e6;
+                m = q.match(/(\d{1,3}(?:,\d{3})+|\d{5,8})/); if (m) return parseInt(m[1].replace(/,/g, ''), 10);
+                return null;
+            }
+            const fmtN = (n) => Math.round(n).toLocaleString('en-US');
+            function docsAnswer(amount, wantFast, wantNormal) {
+                let t, mode;
+                if (wantFast || (!wantNormal && amount && amount <= 1000000)) {
+                    mode = 'fast'; t = !amount ? null : amount <= 500000 ? DOCS.fast[2] : amount <= 700000 ? DOCS.fast[1] : amount <= 1000000 ? DOCS.fast[0] : null;
+                } else { mode = 'normal'; t = !amount ? null : amount > 1000000 ? DOCS.normal[0] : amount >= 500000 ? DOCS.normal[1] : null; }
+                if (!t) return 'قولّي قيمة التمويل ونوعه (ريسك عادي ولا فاست تراك)، مثلاً: "الأوراق المطلوبة لتمويل 600 ألف فاست تراك".';
+                const saveM = docsMode, saveK = docsKey; docsMode = mode; docsKey = t.key; const txt = docsPlainText(); docsMode = saveM; docsKey = saveK;
+                return txt + '\n\n(تقدر تعلّم على اللي جهزته من تبويب «الأوراق المطلوبة».)';
+            }
+            function visitsAnswer(q) {
+                const v = allVisits || []; if (!v.length) return 'مفيش زيارات متسجلة لسه.';
+                const today = new Date().toISOString().slice(0, 10);
+                const by = (r) => v.filter((x) => x.visit_result === r).length;
+                if (/النهارده|اليوم/.test(q)) return `زياراتك النهارده: ${v.filter((x) => x.visit_date === today).length}.`;
+                return `إجمالي الزيارات: ${v.length}.\nمهتم بالتمويل: ${by('مهتم بالتمويل')}\nجاري استكمال المستندات: ${by('جاري استكمال المستندات')}\nتم التعاقد: ${by('تم التعاقد')}\nإعادة متابعة: ${by('إعادة متابعة')}\nغير مهتم: ${by('غير مهتم حالياً')}`;
+            }
+            function remindFromText(raw, q) {
+                const now = new Date(); let at = null, rest = raw;
+                let m = q.match(/بعد\s*(\d+|ساعه|ساعتين|ساعة|يوم|يومين|دقيقه)\s*(دقيقه|دقايق|ساعه|ساعات|يوم|ايام)?/);
+                if (m) {
+                    let n = /^\d+$/.test(m[1]) ? parseInt(m[1], 10) : ({ ساعه: 1, ساعة: 1, ساعتين: 2, يوم: 1, يومين: 2, دقيقه: 1 })[m[1]];
+                    let unit = m[2] || (/^يوم/.test(m[1]) ? 'يوم' : /^ساع/.test(m[1]) ? 'ساعه' : 'دقيقه');
+                    const ms = /دقيق|دقايق/.test(unit) ? 60000 : /ساع/.test(unit) ? 3600000 : 86400000;
+                    at = Date.now() + n * ms;
+                } else if (/بكره|بكرا|غدا/.test(q)) {
+                    const d = new Date(now); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0);
+                    const h = q.match(/الساعه\s*(\d{1,2})/); if (h) { let hh = parseInt(h[1], 10); if (/مساء|عصرا|م\b/.test(q) && hh < 12) hh += 12; d.setHours(hh, 0, 0, 0); }
+                    at = d.getTime();
+                }
+                if (!at) return null;
+                rest = raw.replace(/(فكرني|ذكرني|ذكّرني|فكّرني)/g, '').replace(/بعد\s*\S+\s*(دقيقة|دقايق|ساعة|ساعات|ساعتين|يوم|ايام|أيام|يومين)?/, '').replace(/بكره|بكرا|بكرة|غدا|غداً/, '').replace(/الساعة\s*\d{1,2}/, '').replace(/\s+/g, ' ').trim();
+                const r = addReminder({ title: rest || 'تذكير', at, client: '', phone: '', note: '' });
+                return `تمام، هفكّرك "${r.title}" ${fmtWhen(r.at)}.`;
+            }
+            function aiAnswer(raw) {
+                const q = normAr(raw);
+                const rem = /(فكرني|ذكرني)/.test(q) ? remindFromText(raw, q) : null;
+                if (rem) return rem;
+                if (/(فكرني|ذكرني)/.test(q)) return 'قولّي امتى؟ مثلاً: "ذكرني بعد ساعتين اتصل بأحمد" أو "ذكرني بكرة الساعة 11 ازور العميل".';
+                if (/(تذكيراتي|التذكيرات|عندي ايه)/.test(q)) {
+                    const o = reminders.filter((r) => !r.done).sort((a, b) => a.at - b.at);
+                    return o.length ? 'تذكيراتك:\n' + o.slice(0, 8).map((r) => `• ${r.title} — ${fmtWhen(r.at)}`).join('\n') : 'مفيش تذكيرات جاية.';
+                }
+                if (/(زيار|عملاء|عميل)/.test(q) && /(كام|عدد|اجمالي|احصاء|مهتم|تم التعاقد)/.test(q)) return visitsAnswer(q);
+                if (/(ورق|اوراق|مستند|مطلوب)/.test(q)) return docsAnswer(parseAmount(q), /فاست|fast/.test(q), /ريسك|عادي/.test(q));
+                if (/(قسط|حاسب|اقساط|تمويل)/.test(q)) {
+                    const amt = parseAmount(q); const mm = q.match(/(\d+)\s*(شهر|اشهر|شهور)/); const months = mm ? parseInt(mm[1], 10) : 12;
+                    if (!amt) return 'قولّي مبلغ التمويل وعدد الشهور، مثلاً: "قسط 500 ألف على 18 شهر".';
+                    if (amt < MIN_AMOUNT || amt > MAX_AMOUNT) return `مبلغ التمويل بين ${fmtN(MIN_AMOUNT)} و${fmtN(MAX_AMOUNT)} جنيه.`;
+                    const rr = getAnnualInterestRate(amt) / 12, f = Math.pow(1 + rr, months), inst = amt * (rr * f) / (f - 1);
+                    return `تمويل ${fmtN(amt)} جنيه على ${months} شهر: القسط الشهري حوالي ${fmtN(inst)} جنيه، وإجمالي السداد ${fmtN(inst * months)} جنيه (الفائدة السنوية ${Math.round(getAnnualInterestRate(amt) * 100)}%).`;
+                }
+                if (/(سلام|اهلا|مرحبا|ازيك|هاي)/.test(q)) return 'أهلاً بيك! أقدر أقولك الأوراق المطلوبة، أحسب القسط، أفكّرك بميعاد، أو أديك إحصائية زياراتك.';
+                return 'أنا أقدر أساعدك في:\n• الأوراق المطلوبة لتمويل (ريسك عادي أو فاست تراك)\n• حساب القسط الشهري\n• تذكيرك بمواعيد\n• إحصائيات زياراتك';
+            }
+            const AI_CHIPS = ['الأوراق المطلوبة لتمويل 600 ألف فاست تراك', 'قسط 500 ألف على 18 شهر', 'ذكرني بعد ساعة اتصل بالعميل', 'كام عميل مهتم؟', 'تذكيراتي'];
+            $id('aiChips').innerHTML = AI_CHIPS.map((c) => `<button type="button">${escapeHTML(c)}</button>`).join('');
+            function aiAsk(text) { text = (text || '').trim(); if (!text) return; aiSay(text, 'me'); setTimeout(() => aiSay(aiAnswer(text), 'bot'), 250); }
+            $id('aiChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => aiAsk(b.textContent)));
+            $id('aiForm').addEventListener('submit', (e) => { e.preventDefault(); const v = $id('aiInput').value; $id('aiInput').value = ''; aiAsk(v); });
+            (function micSetup() {
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const mic = $id('aiMicBtn');
+                if (!SR) { mic.style.display = 'none'; return; }
+                let rec = null;
+                mic.addEventListener('click', () => {
+                    if (rec) { try { rec.stop(); } catch (_) {} return; }
+                    rec = new SR(); rec.lang = 'ar-EG'; rec.interimResults = false;
+                    rec.onresult = (ev) => { aiAsk(ev.results[0][0].transcript); };
+                    rec.onerror = () => { aiSay('ما قدرتش أسمعك. اتأكد من إذن الميكروفون وجرب تاني.', 'bot'); };
+                    rec.onend = () => { mic.classList.remove('listening'); rec = null; };
+                    try { speechSynthesis.cancel(); } catch (_) {}
+                    mic.classList.add('listening'); try { rec.start(); } catch (_) { mic.classList.remove('listening'); rec = null; }
+                });
+            })();
+            aiSay('أهلاً! أنا مساعد فوري للتمويل. اسألني عن الأوراق المطلوبة، القسط، تذكيراتك أو زياراتك، بالكتابة أو بالميكروفون 🎤', 'bot');
 
             restoreSession();
         });
