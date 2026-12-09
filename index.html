@@ -1362,14 +1362,12 @@
         .rem-badge.today { background: #fde68a; color: #92400e; }
         .rem-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
         .nav-count { background: #ef4444; color: #fff; border-radius: 99px; padding: 0 6px; font-size: .72rem; margin-inline-start: 4px; }
-        .ai-chat { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; min-height: 180px; overflow-y: auto; padding: 4px 2px 10px; }
-        .ai-msg { max-width: 88%; padding: 9px 12px; border-radius: 14px; line-height: 1.8; font-size: .92rem; white-space: pre-wrap; }
-        .ai-msg.bot { background: #ecfdf5; color: #064e3b; align-self: flex-start; border-bottom-right-radius: 4px; }
-        .ai-msg.me { background: #e0f2fe; color: #0c4a6e; align-self: flex-end; border-bottom-left-radius: 4px; }
-        .ai-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
-        .ai-chips button { font: inherit; font-size: .78rem; font-weight: 700; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 99px; padding: 5px 10px; cursor: pointer; color: #334155; }
-        .ai-form { display: flex; gap: 8px; align-items: stretch; }
-        .ai-form .field-input { flex: 1; min-width: 0; }
+        .tr-langs { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px; }
+        .tr-langs select { flex: 1; min-width: 0; }
+        .tr-btns { display: flex; gap: 8px; align-items: stretch; margin: 10px 0; flex-wrap: wrap; }
+        .tr-btns .primary-action-btn { flex: 1; min-width: 120px; }
+        .tr-out { background: #ecfdf5; color: #064e3b; border-radius: 14px; padding: 12px 14px; line-height: 1.9; font-size: 1rem; white-space: pre-wrap; margin-top: 8px; }
+        textarea.field-input { resize: vertical; font-family: inherit; }
         .ai-icon { width: 46px; border: 0; border-radius: 12px; font-size: 1.1rem; cursor: pointer; background: #e2e8f0; }
         .ai-icon.send { background: #065f46; color: #fff; }
         .ai-icon.listening { background: #ef4444; color: #fff; animation: aiPulse 1s infinite; }
@@ -1515,7 +1513,7 @@
             <button type="button" id="tabBtnPdfTools" class="nav-tab-btn" data-tab="pdfToolsTab">📄 تحويل صور إلى PDF وضغط ملفات</button>
             <button type="button" id="tabBtnDocs" class="nav-tab-btn" data-tab="docsTab">📑 الأوراق المطلوبة للتمويل</button>
             <button type="button" id="tabBtnRemind" class="nav-tab-btn" data-tab="remindTab">⏰ التذكيرات</button>
-            <button type="button" id="tabBtnAi" class="nav-tab-btn" data-tab="aiTab">🎙️ المساعد الذكي</button>
+            <button type="button" id="tabBtnAi" class="nav-tab-btn" data-tab="aiTab">🌐 المترجم</button>
             <button type="button" id="tabBtnAddEmp" class="nav-tab-btn hidden" data-tab="addEmpTab">➕ إضافة موظف</button>
             <button type="button" id="tabBtnEmpDb" class="nav-tab-btn hidden" data-tab="empDbTab">👥 قاعدة الموظفين</button>
         </div>
@@ -1989,23 +1987,34 @@
             </div>
         </div>
 
-        <!-- تبويب المساعد الذكي -->
+        <!-- تبويب المترجم -->
         <div id="aiTab" class="hidden">
             <div class="calculator-card">
                 <header class="card-header">
-                    <div class="top-signature"><span>فوري للتمويل  المساعد</span></div>
-                    <h1>🎙️ المساعد الذكي</h1>
-                    <p>اسأل بالكتابة أو بالصوت، والمساعد يرد عليك ويقرأ الرد</p>
+                    <div class="top-signature"><span>فوري للتمويل  المترجم</span></div>
+                    <h1>🌐 المترجم</h1>
+                    <p>اكتب أو انطق النص وسيتم ترجمته فوراً</p>
                 </header>
                 <div class="card-body">
-                    <div id="aiChat" class="ai-chat" aria-live="polite"></div>
-                    <div id="aiChips" class="ai-chips"></div>
-                    <form id="aiForm" class="ai-form">
-                        <input type="text" id="aiInput" class="field-input" placeholder="اكتب سؤالك هنا..." autocomplete="off">
+                    <div class="tr-langs">
+                        <select id="trFrom" class="field-select" aria-label="من لغة"></select>
+                        <button type="button" id="trSwap" class="ai-icon" aria-label="تبديل اللغات">⇄</button>
+                        <select id="trTo" class="field-select" aria-label="إلى لغة"></select>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="trInput" class="field-input" rows="4" placeholder="اكتب النص هنا..."></textarea>
+                    </div>
+                    <div class="tr-btns">
+                        <button type="button" id="trGo" class="primary-action-btn">ترجم</button>
                         <button type="button" id="aiMicBtn" class="ai-icon" aria-label="تكلم">🎤</button>
-                        <button type="submit" class="ai-icon send" aria-label="إرسال">➤</button>
-                    </form>
-                    <label class="ai-speak"><input type="checkbox" id="aiSpeakChk" checked> قراءة الردود بصوت عالٍ</label>
+                        <button type="button" id="trClear" class="reset-btn">مسح</button>
+                    </div>
+                    <div id="trOut" class="tr-out" hidden></div>
+                    <div id="trActs" class="tr-btns" hidden>
+                        <button type="button" id="trCopy" class="reset-btn">📋 نسخ</button>
+                        <button type="button" id="trSpeak" class="reset-btn">🔊 اسمع</button>
+                    </div>
+                    <div id="trStatus" class="status-text"></div>
                 </div>
             </div>
         </div>
@@ -4320,8 +4329,8 @@
                         { title: 'مستندات دعم', red: true, items: FAST_SUPPORT }
                     ] },
                     { key: 'fb', label: 'B — حتى 700 ألف', renew: 'عملاء التجديد: حتى 50%', groups: [
-                        { items: ['بطاقة عميل + 2 ضمان + واحد ضامن بشيكات + إثبات سكن', FAST_COMMON[0], 'فواتير شراء + بيع آخر 3 شهور', FAST_COMMON[1], 'شيكات بريدية', 'ميزانية', 'فواتير شراء ضريبية آخر 3 شهور + مستند دعم'] },
-                        { title: 'مستندات دعم', red: true, items: FAST_SUPPORT }
+                        { items: ['بطاقة عميل + 2 ضمان أو ضامن واحد بشيكات + إثبات سكن', 'سجل تجاري + بطاقة ضريبية + عقد إيجار', 'فواتير شراء + بيع آخر 3 شهور', 'لوكيشن النشاط', 'شيكات بريدية', 'ميزانية', 'فواتير شراء ضريبية آخر 3 شهور أو مستند دعم'] },
+                        { title: 'مستندات دعم', red: true, items: ['كشف حساب مكنة فوري أو أي مكنة أخرى آخر 3 شهور', 'كشف حساب بنكي آخر 6 شهور من البنك أو ATM أو إنستا باي', 'معاملات المحفظة الإلكترونية كاش'] }
                     ] },
                     { key: 'fc', label: 'C — من 350 حتى 500 ألف', renew: 'عملاء التجديد: حتى 40%', groups: [
                         { items: ['بطاقة عميل + 2 ضمان + واحد ضامن بشيكات + إثبات سكن', FAST_COMMON[0], 'فواتير شراء + بيع آخر 3 شهور تظهر اسم ورقم المورد', FAST_COMMON[1], 'شيكات بريدية'] },
@@ -4474,100 +4483,68 @@
             document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDue(); });
             reminders.forEach(nativeSchedule);
 
-            /* ---------- المساعد الذكي (صوتي، بقواعد وبيانات التطبيق) ---------- */
-            const chatEl = $id('aiChat');
-            const aiSay = (txt, who) => {
-                const d = document.createElement('div'); d.className = 'ai-msg ' + who; d.textContent = txt; chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
-                if (who === 'bot' && $id('aiSpeakChk').checked && 'speechSynthesis' in window) {
-                    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.replace(/[•📑⏰✔🕒👤📝]/g, ' ')); u.lang = 'ar-EG'; u.rate = 0.95; speechSynthesis.speak(u); } catch (_) {}
+            /* ---------- المترجم (MyMemory، مجاني بدون مفتاح) ---------- */
+            const TR_LANGS = [['ar', 'العربية', 'ar-EG'], ['en', 'الإنجليزية', 'en-US'], ['fr', 'الفرنسية', 'fr-FR'], ['de', 'الألمانية', 'de-DE'], ['it', 'الإيطالية', 'it-IT'], ['es', 'الإسبانية', 'es-ES'], ['tr', 'التركية', 'tr-TR'], ['ru', 'الروسية', 'ru-RU'], ['zh-CN', 'الصينية', 'zh-CN']];
+            const trFrom = $id('trFrom'), trTo = $id('trTo');
+            const optHtml = TR_LANGS.map((l) => `<option value="${l[0]}">${l[1]}</option>`).join('');
+            trFrom.innerHTML = optHtml; trTo.innerHTML = optHtml; trFrom.value = 'ar'; trTo.value = 'en';
+            const langInfo = (c) => TR_LANGS.find((l) => l[0] === c) || TR_LANGS[0];
+            function trChunks(text) {
+                const parts = text.split(/(?<=[.!?؟\n])\s*/).filter(Boolean), out = []; let cur = '';
+                parts.forEach((p) => { if ((cur + ' ' + p).length > 450 && cur) { out.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; });
+                if (cur) out.push(cur);
+                return out.flatMap((c) => c.length > 480 ? c.match(/.{1,450}/gs) : [c]);
+            }
+            async function trRun() {
+                const text = $id('trInput').value.trim(); if (!text) return;
+                const from = trFrom.value, to = trTo.value;
+                if (from === to) { $id('trOut').hidden = false; $id('trOut').textContent = text; $id('trActs').hidden = false; return; }
+                $id('trStatus').textContent = 'جاري الترجمة...'; $id('trGo').disabled = true;
+                try {
+                    const outs = [];
+                    for (const c of trChunks(text)) {
+                        const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(c) + '&langpair=' + encodeURIComponent(from + '|' + to));
+                        const j = await r.json();
+                        const t = j && j.responseData && j.responseData.translatedText;
+                        if (!t || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t) || (j.responseStatus && +j.responseStatus !== 200)) throw new Error(t || 'fail');
+                        outs.push(t);
+                    }
+                    const res = outs.join(' ').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+                    $id('trOut').hidden = false; $id('trOut').textContent = res; $id('trOut').dir = (to === 'ar') ? 'rtl' : 'auto'; $id('trActs').hidden = false; $id('trStatus').textContent = '';
+                } catch (e) {
+                    $id('trStatus').textContent = /WARNING|LIMIT/i.test(String(e.message)) ? 'وصلت للحد اليومي المجاني للترجمة. جرب بكرة أو قلل النص.' : 'تعذرت الترجمة. تأكد من الإنترنت وجرب تاني.';
                 }
-            };
-            const normAr = (s) => String(s).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
-            function parseAmount(q) {
-                let m = q.match(/(\d+(?:\.\d+)?)\s*(مليون|الف|الاف)/);
-                if (m) return parseFloat(m[1]) * (m[2] === 'مليون' ? 1e6 : 1e3);
-                if (/نص مليون/.test(q)) return 500000;
-                if (/مليون ونص/.test(q)) return 1500000;
-                if (/(^|\s)مليون(\s|$)/.test(q)) return 1e6;
-                m = q.match(/(\d{1,3}(?:,\d{3})+|\d{5,8})/); if (m) return parseInt(m[1].replace(/,/g, ''), 10);
-                return null;
+                $id('trGo').disabled = false;
             }
-            const fmtN = (n) => Math.round(n).toLocaleString('en-US');
-            function docsAnswer(amount, wantFast, wantNormal) {
-                let t, mode;
-                if (wantFast || (!wantNormal && amount && amount <= 1000000)) {
-                    mode = 'fast'; t = !amount ? null : amount <= 500000 ? DOCS.fast[2] : amount <= 700000 ? DOCS.fast[1] : amount <= 1000000 ? DOCS.fast[0] : null;
-                } else { mode = 'normal'; t = !amount ? null : amount > 1000000 ? DOCS.normal[0] : amount >= 500000 ? DOCS.normal[1] : null; }
-                if (!t) return 'قولّي قيمة التمويل ونوعه (ريسك عادي ولا فاست تراك)، مثلاً: "الأوراق المطلوبة لتمويل 600 ألف فاست تراك".';
-                const saveM = docsMode, saveK = docsKey; docsMode = mode; docsKey = t.key; const txt = docsPlainText(); docsMode = saveM; docsKey = saveK;
-                return txt + '\n\n(تقدر تعلّم على اللي جهزته من تبويب «الأوراق المطلوبة».)';
-            }
-            function visitsAnswer(q) {
-                const v = allVisits || []; if (!v.length) return 'مفيش زيارات متسجلة لسه.';
-                const today = new Date().toISOString().slice(0, 10);
-                const by = (r) => v.filter((x) => x.visit_result === r).length;
-                if (/النهارده|اليوم/.test(q)) return `زياراتك النهارده: ${v.filter((x) => x.visit_date === today).length}.`;
-                return `إجمالي الزيارات: ${v.length}.\nمهتم بالتمويل: ${by('مهتم بالتمويل')}\nجاري استكمال المستندات: ${by('جاري استكمال المستندات')}\nتم التعاقد: ${by('تم التعاقد')}\nإعادة متابعة: ${by('إعادة متابعة')}\nغير مهتم: ${by('غير مهتم حالياً')}`;
-            }
-            function remindFromText(raw, q) {
-                const now = new Date(); let at = null, rest = raw;
-                let m = q.match(/بعد\s*(\d+|ساعه|ساعتين|ساعة|يوم|يومين|دقيقه)\s*(دقيقه|دقايق|ساعه|ساعات|يوم|ايام)?/);
-                if (m) {
-                    let n = /^\d+$/.test(m[1]) ? parseInt(m[1], 10) : ({ ساعه: 1, ساعة: 1, ساعتين: 2, يوم: 1, يومين: 2, دقيقه: 1 })[m[1]];
-                    let unit = m[2] || (/^يوم/.test(m[1]) ? 'يوم' : /^ساع/.test(m[1]) ? 'ساعه' : 'دقيقه');
-                    const ms = /دقيق|دقايق/.test(unit) ? 60000 : /ساع/.test(unit) ? 3600000 : 86400000;
-                    at = Date.now() + n * ms;
-                } else if (/بكره|بكرا|غدا/.test(q)) {
-                    const d = new Date(now); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0);
-                    const h = q.match(/الساعه\s*(\d{1,2})/); if (h) { let hh = parseInt(h[1], 10); if (/مساء|عصرا|م\b/.test(q) && hh < 12) hh += 12; d.setHours(hh, 0, 0, 0); }
-                    at = d.getTime();
-                }
-                if (!at) return null;
-                rest = raw.replace(/(فكرني|ذكرني|ذكّرني|فكّرني)/g, '').replace(/بعد\s*\S+\s*(دقيقة|دقايق|ساعة|ساعات|ساعتين|يوم|ايام|أيام|يومين)?/, '').replace(/بكره|بكرا|بكرة|غدا|غداً/, '').replace(/الساعة\s*\d{1,2}/, '').replace(/\s+/g, ' ').trim();
-                const r = addReminder({ title: rest || 'تذكير', at, client: '', phone: '', note: '' });
-                return `تمام، هفكّرك "${r.title}" ${fmtWhen(r.at)}.`;
-            }
-            function aiAnswer(raw) {
-                const q = normAr(raw);
-                const rem = /(فكرني|ذكرني)/.test(q) ? remindFromText(raw, q) : null;
-                if (rem) return rem;
-                if (/(فكرني|ذكرني)/.test(q)) return 'قولّي امتى؟ مثلاً: "ذكرني بعد ساعتين اتصل بأحمد" أو "ذكرني بكرة الساعة 11 ازور العميل".';
-                if (/(تذكيراتي|التذكيرات|عندي ايه)/.test(q)) {
-                    const o = reminders.filter((r) => !r.done).sort((a, b) => a.at - b.at);
-                    return o.length ? 'تذكيراتك:\n' + o.slice(0, 8).map((r) => `• ${r.title} — ${fmtWhen(r.at)}`).join('\n') : 'مفيش تذكيرات جاية.';
-                }
-                if (/(زيار|عملاء|عميل)/.test(q) && /(كام|عدد|اجمالي|احصاء|مهتم|تم التعاقد)/.test(q)) return visitsAnswer(q);
-                if (/(ورق|اوراق|مستند|مطلوب)/.test(q)) return docsAnswer(parseAmount(q), /فاست|fast/.test(q), /ريسك|عادي/.test(q));
-                if (/(قسط|حاسب|اقساط|تمويل)/.test(q)) {
-                    const amt = parseAmount(q); const mm = q.match(/(\d+)\s*(شهر|اشهر|شهور)/); const months = mm ? parseInt(mm[1], 10) : 12;
-                    if (!amt) return 'قولّي مبلغ التمويل وعدد الشهور، مثلاً: "قسط 500 ألف على 18 شهر".';
-                    if (amt < MIN_AMOUNT || amt > MAX_AMOUNT) return `مبلغ التمويل بين ${fmtN(MIN_AMOUNT)} و${fmtN(MAX_AMOUNT)} جنيه.`;
-                    const rr = getAnnualInterestRate(amt) / 12, f = Math.pow(1 + rr, months), inst = amt * (rr * f) / (f - 1);
-                    return `تمويل ${fmtN(amt)} جنيه على ${months} شهر: القسط الشهري حوالي ${fmtN(inst)} جنيه، وإجمالي السداد ${fmtN(inst * months)} جنيه (الفائدة السنوية ${Math.round(getAnnualInterestRate(amt) * 100)}%).`;
-                }
-                if (/(سلام|اهلا|مرحبا|ازيك|هاي)/.test(q)) return 'أهلاً بيك! أقدر أقولك الأوراق المطلوبة، أحسب القسط، أفكّرك بميعاد، أو أديك إحصائية زياراتك.';
-                return 'أنا أقدر أساعدك في:\n• الأوراق المطلوبة لتمويل (ريسك عادي أو فاست تراك)\n• حساب القسط الشهري\n• تذكيرك بمواعيد\n• إحصائيات زياراتك';
-            }
-            const AI_CHIPS = ['الأوراق المطلوبة لتمويل 600 ألف فاست تراك', 'قسط 500 ألف على 18 شهر', 'ذكرني بعد ساعة اتصل بالعميل', 'كام عميل مهتم؟', 'تذكيراتي'];
-            $id('aiChips').innerHTML = AI_CHIPS.map((c) => `<button type="button">${escapeHTML(c)}</button>`).join('');
-            function aiAsk(text) { text = (text || '').trim(); if (!text) return; aiSay(text, 'me'); setTimeout(() => aiSay(aiAnswer(text), 'bot'), 250); }
-            $id('aiChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => aiAsk(b.textContent)));
-            $id('aiForm').addEventListener('submit', (e) => { e.preventDefault(); const v = $id('aiInput').value; $id('aiInput').value = ''; aiAsk(v); });
+            $id('trGo').addEventListener('click', trRun);
+            $id('trInput').addEventListener('input', () => {
+                const v = $id('trInput').value; if (!v.trim()) return;
+                const ar = /[\u0600-\u06FF]/.test(v);
+                if (ar && trFrom.value !== 'ar') { trFrom.value = 'ar'; if (trTo.value === 'ar') trTo.value = 'en'; }
+                else if (!ar && trFrom.value === 'ar') { trFrom.value = 'en'; trTo.value = 'ar'; }
+            });
+            $id('trSwap').addEventListener('click', () => {
+                const f = trFrom.value; trFrom.value = trTo.value; trTo.value = f;
+                const out = $id('trOut'); if (!out.hidden) { $id('trInput').value = out.textContent; out.hidden = true; $id('trActs').hidden = true; }
+            });
+            $id('trClear').addEventListener('click', () => { $id('trInput').value = ''; $id('trOut').hidden = true; $id('trActs').hidden = true; $id('trStatus').textContent = ''; });
+            $id('trCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($id('trOut').textContent); showInAppToast('تم النسخ', 'الترجمة اتنسخت.'); } catch (_) { prompt('انسخ الترجمة:', $id('trOut').textContent); } });
+            $id('trSpeak').addEventListener('click', () => {
+                try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance($id('trOut').textContent); u.lang = langInfo(trTo.value)[2]; speechSynthesis.speak(u); } catch (_) {}
+            });
             (function micSetup() {
                 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const mic = $id('aiMicBtn');
                 if (!SR) { mic.style.display = 'none'; return; }
                 let rec = null;
                 mic.addEventListener('click', () => {
                     if (rec) { try { rec.stop(); } catch (_) {} return; }
-                    rec = new SR(); rec.lang = 'ar-EG'; rec.interimResults = false;
-                    rec.onresult = (ev) => { aiAsk(ev.results[0][0].transcript); };
-                    rec.onerror = () => { aiSay('ما قدرتش أسمعك. اتأكد من إذن الميكروفون وجرب تاني.', 'bot'); };
+                    rec = new SR(); rec.lang = langInfo(trFrom.value)[2]; rec.interimResults = false;
+                    rec.onresult = (ev) => { $id('trInput').value = ev.results[0][0].transcript; trRun(); };
+                    rec.onerror = () => { $id('trStatus').textContent = 'ما قدرتش أسمعك. اتأكد من إذن الميكروفون.'; };
                     rec.onend = () => { mic.classList.remove('listening'); rec = null; };
-                    try { speechSynthesis.cancel(); } catch (_) {}
                     mic.classList.add('listening'); try { rec.start(); } catch (_) { mic.classList.remove('listening'); rec = null; }
                 });
             })();
-            aiSay('أهلاً! أنا مساعد فوري للتمويل. اسألني عن الأوراق المطلوبة، القسط، تذكيراتك أو زياراتك، بالكتابة أو بالميكروفون 🎤', 'bot');
 
             restoreSession();
         });
