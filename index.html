@@ -1834,7 +1834,10 @@
                         <div class="form-group">
                             <label class="input-label">اختر مستوى الضغط</label>
                             <div class="level-grid" id="compressionLevelGroup">
-                                <button type="button" id="btnLevelStrong" class="level-btn active" data-level="strong">
+                                <button type="button" id="btnLevelClear" class="level-btn active" data-level="clear">
+                                    ✅ ضغط واضح (الكلام مقروء) - موصى به
+                                </button>
+                                <button type="button" id="btnLevelStrong" class="level-btn" data-level="strong">
                                     🗜️ ضغط قوي
                                 </button>
                                 <button type="button" id="btnLevelUltra" class="level-btn" data-level="ultra">
@@ -2590,7 +2593,7 @@
             calculateAndRender();
 
             let selectedPdfImages = [];
-            let selectedCompressionLevel = 'strong';
+            let selectedCompressionLevel = 'clear';
             let lastMergedBlobUrl = null;
             let lastCompressedBlobUrl = null;
 
@@ -3141,7 +3144,7 @@
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
-                    selectedCompressionLevel = btn.getAttribute('data-level') || 'strong';
+                    selectedCompressionLevel = btn.getAttribute('data-level') || 'clear';
                 });
             });
 
@@ -3167,10 +3170,14 @@
                     return;
                 }
 
-                const isUltra = selectedCompressionLevel === 'ultra';
-                const renderScale = isUltra ? 0.72 : 1.05;
-                const jpegQuality = isUltra ? 0.25 : 0.48;
-                const levelLabel = isUltra ? 'ضغط قوي جداً' : 'ضغط قوي';
+                const lvl = selectedCompressionLevel;
+                const isUltra = lvl === 'ultra';
+                const LV = { clear: { scale: 2.0, q: 0.62, gray: false, label: 'ضغط واضح', tag: 'ضغط-واضح' },
+                             strong: { scale: 1.6, q: 0.5, gray: true, label: 'ضغط قوي', tag: 'ضغط-قوي' },
+                             ultra: { scale: 1.2, q: 0.4, gray: true, label: 'ضغط قوي جداً', tag: 'ضغط-قوي-جدا' } }[lvl] || { scale: 2.0, q: 0.62, gray: false, label: 'ضغط واضح', tag: 'ضغط-واضح' };
+                const renderScale = LV.scale;
+                const jpegQuality = LV.q;
+                const levelLabel = LV.label;
 
                 btn.disabled = true;
                 btn.textContent = 'جاري ضغط ملف PDF...';
@@ -3199,6 +3206,17 @@
 
                         await page.render({ canvasContext: ctx, viewport }).promise;
 
+                        if (LV.gray) {
+                            /* تدرّج رمادي + تباين أعلى: يخلي الكتابة أوضح ويصغّر الحجم */
+                            const img = ctx.getImageData(0, 0, canvas.width, canvas.height), d = img.data;
+                            for (let i = 0; i < d.length; i += 4) {
+                                let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                                g = (g - 128) * 1.25 + 135; g = g < 0 ? 0 : g > 255 ? 255 : g;
+                                d[i] = d[i + 1] = d[i + 2] = g;
+                            }
+                            ctx.putImageData(img, 0, 0);
+                        }
+
                         const jpegBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', jpegQuality));
                         const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
                         const embeddedImg = await outPdf.embedJpg(jpegBytes);
@@ -3217,11 +3235,13 @@
                     if (lastCompressedBlobUrl) {
                         URL.revokeObjectURL(lastCompressedBlobUrl);
                     }
-                    const compressedBlob = new Blob([compressedBytes], { type: 'application/pdf' });
+                    let compressedBlob = new Blob([compressedBytes], { type: 'application/pdf' });
+                    let alreadySmall = false;
+                    if (compressedBlob.size >= pdfFile.size) { compressedBlob = new Blob([arrayBuffer], { type: 'application/pdf' }); alreadySmall = true; }
                     lastCompressedBlobUrl = URL.createObjectURL(compressedBlob);
 
                     const baseName = pdfFile.name.replace(/\.pdf$/i, '');
-                    const outName = sanitizePdfFileName(`${baseName}-${isUltra ? 'ضغط-قوي-جدا' : 'ضغط-قوي'}`);
+                    const outName = sanitizePdfFileName(`${baseName}-${LV.tag}`);
 
                     const downloadBtn = document.getElementById('downloadCompressedPdfBtn');
                     downloadBtn.href = lastCompressedBlobUrl;
@@ -3233,7 +3253,7 @@
                         : '0.0';
 
                     document.getElementById('compressedPdfSummary').textContent =
-                        `المستوى: ${levelLabel} | الأصلي: ${formatBytes(pdfFile.size)} ← المضغوط: ${formatBytes(compressedBlob.size)} (توفير ${savingPercent}%)`;
+                        `المستوى: ${levelLabel} | الأصلي: ${formatBytes(pdfFile.size)} ← المضغوط: ${formatBytes(compressedBlob.size)} (توفير ${savingPercent}%)` + (alreadySmall ? ' — الملف أصلاً صغير ومضغوط، فرجّعنا لك الأصلي بدون تغيير حتى لا تقل الجودة.' : '');
                     resultBox.classList.remove('hidden');
 
                     statusEl.textContent = 'تم ضغط ملف PDF وبدأ التحميل تلقائياً';
