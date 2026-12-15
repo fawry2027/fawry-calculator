@@ -3702,6 +3702,21 @@
                 });
             }
 
+            /* وقت رفع الزيارة بتوقيت مصر مع صباحاً/مساءً */
+            function fmtUploadTime(iso) {
+                if (!iso) return '';
+                let str = String(iso);
+                if (!/(Z|[+-]\d{2}:?\d{2})$/i.test(str)) str += 'Z';
+                const d = new Date(str);
+                if (isNaN(d)) return '';
+                try {
+                    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true }).formatToParts(d);
+                    const g = (t) => (parts.find(p => p.type === t) || {}).value || '';
+                    const ap = g('dayPeriod').toUpperCase().startsWith('P') ? 'مساءً' : 'صباحاً';
+                    return `${g('hour')}:${g('minute')} ${ap}`;
+                } catch (_) { return ''; }
+            }
+
             function renderVisits() {
                 const filtered = getFilteredVisits();
                 document.getElementById('visitsCount').textContent = filtered.length;
@@ -3723,7 +3738,7 @@
                         <div class="visit-card">
                             ${isManager ? `<div class="visit-row"><span class="visit-key">الموظف:</span> ${escapeHTML(v.employee_name || 'غير محدد')}</div>` : ''}
                             <div class="visit-row"><span class="visit-key">اسم العميل:</span> ${escapeHTML(v.client_name || 'غير محدد')}</div>
-                            <div class="visit-row"><span class="visit-key">تاريخ الزيارة:</span> ${escapeHTML(v.visit_date || 'غير محدد')}</div>
+                            <div class="visit-row"><span class="visit-key">تاريخ الزيارة:</span> ${escapeHTML(v.visit_date || 'غير محدد')}${fmtUploadTime(v.created_at) ? ` <span class="visit-time" title="وقت رفع الزيارة بتوقيت مصر" style="color:#0b2a6f;font-weight:700;">• 🕒 ${escapeHTML(fmtUploadTime(v.created_at))} <small style="font-weight:500;color:#64748b;">(بتوقيت مصر)</small></span>` : ''}</div>
                             <div class="visit-row"><span class="visit-key">رقم العميل:</span> ${escapeHTML(v.client_phone || 'غير مسجل')}</div>
                             <div class="visit-row"><span class="visit-key">نوع النشاط:</span> ${escapeHTML(v.activity_type || 'غير محدد')}</div>
                             <div class="visit-row"><span class="visit-key">نتيجة الزيارة:</span> ${escapeHTML(v.visit_result || 'غير محددة')}</div>
@@ -3768,6 +3783,7 @@
                     if (isManager) row['الموظف'] = v.employee_name || '';
                     row['اسم العميل'] = v.client_name || '';
                     row['تاريخ الزيارة'] = v.visit_date || '';
+                    row['وقت رفع الزيارة (بتوقيت مصر)'] = fmtUploadTime(v.created_at);
                     row['رقم العميل'] = v.client_phone || '';
                     row['نوع النشاط'] = v.activity_type || '';
                     row['نتيجة الزيارة'] = v.visit_result || '';
