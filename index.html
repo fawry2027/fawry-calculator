@@ -1856,14 +1856,14 @@
                         <div class="form-group">
                             <label class="input-label">اختر مستوى الضغط</label>
                             <div class="level-grid" id="compressionLevelGroup">
-                                <button type="button" id="btnLevelClear" class="level-btn active" data-level="clear">
-                                    ✅ ضغط واضح (الكلام مقروء) - موصى به
-                                </button>
-                                <button type="button" id="btnLevelStrong" class="level-btn" data-level="strong">
-                                    🗜️ ضغط قوي
-                                </button>
                                 <button type="button" id="btnLevelUltra" class="level-btn" data-level="ultra">
-                                    ⚡ ضغط قوي جداً (حجم صغير جداً)
+                                    🗜️ أقصى ضغط<br><small style="font-weight:500;opacity:.8">أقل جودة، ضغط عالي</small>
+                                </button>
+                                <button type="button" id="btnLevelClear" class="level-btn active" data-level="clear">
+                                    ✅ الضغط الأنسب (موصى به)<br><small style="font-weight:500;opacity:.8">جودة جيدة، ضغط جيد</small>
+                                </button>
+                                <button type="button" id="btnLevelLess" class="level-btn" data-level="less">
+                                    🖼️ أقل ضغط<br><small style="font-weight:500;opacity:.8">جودة عالية، ضغط أقل</small>
                                 </button>
                             </div>
                         </div>
@@ -3183,6 +3183,116 @@
                 }
             });
 
+            /* ===== ضغط PDF بأسلوب iLovePDF: النصوص والرسومات تفضل زي ما هي، والصور اللي جوه الملف بس هي اللي بتتصغّر وتتضغط ===== */
+            const PDF_LEVELS = {
+                ultra: { label: 'أقصى ضغط', tag: 'أقصى-ضغط', max: 1000, q: 0.42 },
+                clear: { label: 'الضغط الأنسب', tag: 'الضغط-الأنسب', max: 1600, q: 0.62 },
+                less:  { label: 'أقل ضغط', tag: 'أقل-ضغط', max: 2400, q: 0.8 }
+            };
+            async function recompressPdfImages(bytes, LV, onProgress) {
+                const { PDFDocument, PDFName, PDFRawStream, PDFNumber, PDFDict, PDFArray, PDFRef, decodePDFRawStream } = window.PDFLib;
+                const N = (s) => PDFName.of(s);
+                const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+                const ctx = doc.context;
+                const imgs = ctx.enumerateIndirectObjects().filter(([, o]) => o instanceof PDFRawStream && o.dict.get(N('Subtype')) === N('Image'));
+                const maskRefs = new Set();
+                imgs.forEach(([, st]) => { ['SMask', 'Mask'].forEach((k) => { const v = st.dict.get(N(k)); if (v instanceof PDFRef) maskRefs.add(v.toString()); }); });
+                const csInfo = (d) => {
+                    const cs = d.lookup(N('ColorSpace'));
+                    if (cs instanceof PDFName) return { name: String(cs), comps: cs === N('DeviceGray') ? 1 : cs === N('DeviceRGB') ? 3 : cs === N('DeviceCMYK') ? 4 : 0 };
+                    if (cs instanceof PDFArray) {
+                        const first = String(cs.lookup(0));
+                        if (first === '/ICCBased') { const icc = cs.lookup(1); const n = icc && icc.dict ? icc.dict.lookup(N('N')) : null; return { name: first, comps: n ? n.asNumber() : 0 }; }
+                        if (first === '/CalRGB') return { name: first, comps: 3 };
+                        if (first === '/CalGray') return { name: first, comps: 1 };
+                    }
+                    return { name: '', comps: 0 };
+                };
+                let changed = 0;
+                for (let i = 0; i < imgs.length; i++) {
+                    const [ref, st] = imgs[i];
+                    if (onProgress) onProgress(i + 1, imgs.length);
+                    try {
+                        const d = st.dict;
+                        if (maskRefs.has(ref.toString()) || d.get(N('SMask')) || d.get(N('Mask')) || d.has(N('Decode'))) continue;
+                        const im = d.lookup(N('ImageMask')); if (im && String(im) === 'true') continue;
+                        const w = d.lookup(N('Width')).asNumber(), h = d.lookup(N('Height')).asNumber();
+                        const { comps } = csInfo(d);
+                        if (!(comps === 1 || comps === 3)) continue;
+                        const fl = d.lookup(N('Filter'));
+                        const fnames = !fl ? [] : fl instanceof PDFArray ? fl.asArray().map((x) => String(fl.context.lookup(x))) : [String(fl)];
+                        const oldLen = st.getContents().length;
+                        let source = null;
+                        const last = fnames[fnames.length - 1], pre = fnames.slice(0, -1);
+                        if (last === '/DCTDecode' && pre.every((x) => x === '/ASCII85Decode' || x === '/ASCIIHexDecode')) {
+                            if (oldLen < 25000 && Math.max(w, h) <= LV.max) continue;
+                            let jpg = st.getContents();
+                            if (pre.length) {
+                                const td = PDFDict.withContext(ctx);
+                                td.set(N('Filter'), ctx.obj(pre.map((x) => N(x.slice(1)))));
+                                jpg = decodePDFRawStream(PDFRawStream.of(td, jpg)).decode();
+                            }
+                            source = await createImageBitmap(new Blob([jpg], { type: 'image/jpeg' }));
+                        } else if (fnames.every((x) => ['/FlateDecode', '/ASCII85Decode', '/ASCIIHexDecode', '/LZWDecode', '/RunLengthDecode'].includes(x))) {
+                            const bpc = d.lookup(N('BitsPerComponent')); if (!bpc || bpc.asNumber() !== 8) continue;
+                            if (w * h < 40000) continue;
+                            const raw = fnames.length === 0 ? st.getContents() : decodePDFRawStream(st).decode();
+                            if (raw.length !== w * h * comps) continue;
+                            const c0 = document.createElement('canvas'); c0.width = w; c0.height = h;
+                            const id = c0.getContext('2d').createImageData(w, h), o = id.data;
+                            for (let p = 0, q = 0; p < w * h; p++, q += 4) {
+                                if (comps === 3) { o[q] = raw[p * 3]; o[q + 1] = raw[p * 3 + 1]; o[q + 2] = raw[p * 3 + 2]; }
+                                else { o[q] = o[q + 1] = o[q + 2] = raw[p]; }
+                                o[q + 3] = 255;
+                            }
+                            c0.getContext('2d').putImageData(id, 0, 0);
+                            source = c0;
+                        } else continue;
+                        const sw = source.width, sh = source.height;
+                        const s = Math.min(1, LV.max / Math.max(sw, sh));
+                        const nw = Math.max(1, Math.round(sw * s)), nh = Math.max(1, Math.round(sh * s));
+                        const cv = document.createElement('canvas'); cv.width = nw; cv.height = nh;
+                        const cx = cv.getContext('2d');
+                        cx.fillStyle = '#fff'; cx.fillRect(0, 0, nw, nh);
+                        cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+                        cx.drawImage(source, 0, 0, nw, nh);
+                        if (source.close) source.close();
+                        const jb = await new Promise((r) => cv.toBlob(r, 'image/jpeg', LV.q));
+                        if (!jb) continue;
+                        const nb = new Uint8Array(await jb.arrayBuffer());
+                        if (nb.length >= oldLen * 0.95) continue;
+                        const nd = PDFDict.withContext(ctx);
+                        nd.set(N('Type'), N('XObject')); nd.set(N('Subtype'), N('Image'));
+                        nd.set(N('Width'), PDFNumber.of(nw)); nd.set(N('Height'), PDFNumber.of(nh));
+                        nd.set(N('ColorSpace'), N('DeviceRGB')); nd.set(N('BitsPerComponent'), PDFNumber.of(8));
+                        nd.set(N('Filter'), N('DCTDecode'));
+                        ctx.assign(ref, PDFRawStream.of(nd, nb));
+                        changed++;
+                    } catch (e) { /* صورة بصيغة غير مدعومة: نسيبها زي ما هي */ }
+                }
+                const out = await doc.save({ useObjectStreams: true });
+                return { bytes: out, images: imgs.length, changed };
+            }
+            /* حل أخير لأقصى ضغط: لو الملف صفحات ممسوحة بصيغة مش مدعومة، بنحوّل الصفحات لصور */
+            async function rasterCompressPdf(arrayBuffer, onProgress) {
+                const srcPdf = await window.pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
+                const outPdf = await window.PDFLib.PDFDocument.create();
+                for (let n = 1; n <= srcPdf.numPages; n++) {
+                    if (onProgress) onProgress(n, srcPdf.numPages);
+                    const page = await srcPdf.getPage(n);
+                    const viewport = page.getViewport({ scale: 1.3 });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(viewport.width); canvas.height = Math.round(viewport.height);
+                    const cx = canvas.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, canvas.width, canvas.height);
+                    await page.render({ canvasContext: cx, viewport }).promise;
+                    const jb = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.42));
+                    const img = await outPdf.embedJpg(new Uint8Array(await jb.arrayBuffer()));
+                    const ov = page.getViewport({ scale: 1 });
+                    outPdf.addPage([ov.width, ov.height]).drawImage(img, { x: 0, y: 0, width: ov.width, height: ov.height });
+                }
+                return await outPdf.save();
+            }
+
             document.querySelectorAll('.level-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
@@ -3207,19 +3317,14 @@
                     return;
                 }
 
-                if (!window.PDFLib || !window.pdfjsLib) {
+                if (!window.PDFLib) {
                     statusEl.textContent = 'تعذر تحميل مكتبات ضغط PDF، تحقق من الإنترنت وحدّث الصفحة';
                     statusEl.classList.add('status-err');
                     return;
                 }
 
                 const lvl = selectedCompressionLevel;
-                const isUltra = lvl === 'ultra';
-                const LV = { clear: { scale: 2.0, q: 0.62, gray: false, label: 'ضغط واضح', tag: 'ضغط-واضح' },
-                             strong: { scale: 1.6, q: 0.5, gray: true, label: 'ضغط قوي', tag: 'ضغط-قوي' },
-                             ultra: { scale: 1.2, q: 0.4, gray: true, label: 'ضغط قوي جداً', tag: 'ضغط-قوي-جدا' } }[lvl] || { scale: 2.0, q: 0.62, gray: false, label: 'ضغط واضح', tag: 'ضغط-واضح' };
-                const renderScale = LV.scale;
-                const jpegQuality = LV.q;
+                const LV = PDF_LEVELS[lvl] || PDF_LEVELS.clear;
                 const levelLabel = LV.label;
 
                 btn.disabled = true;
@@ -3227,54 +3332,20 @@
 
                 try {
                     const arrayBuffer = await pdfFile.arrayBuffer();
-                    const loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer });
-                    const srcPdf = await loadingTask.promise;
-                    const outPdf = await window.PDFLib.PDFDocument.create();
-
-                    const totalPages = srcPdf.numPages;
-
-                    for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-                        statusEl.textContent = `جاري ضغط الصفحة ${pageNum} من ${totalPages} (${levelLabel})...`;
-                        statusEl.className = 'status-text status-ok';
-
-                        const page = await srcPdf.getPage(pageNum);
-                        const viewport = page.getViewport({ scale: renderScale });
-
-                        const canvas = document.createElement('canvas');
-                        canvas.width = Math.round(viewport.width);
-                        canvas.height = Math.round(viewport.height);
-                        const ctx = canvas.getContext('2d');
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                        await page.render({ canvasContext: ctx, viewport }).promise;
-
-                        if (LV.gray) {
-                            /* تدرّج رمادي + تباين أعلى: يخلي الكتابة أوضح ويصغّر الحجم */
-                            const img = ctx.getImageData(0, 0, canvas.width, canvas.height), d = img.data;
-                            for (let i = 0; i < d.length; i += 4) {
-                                let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                                g = (g - 128) * 1.25 + 135; g = g < 0 ? 0 : g > 255 ? 255 : g;
-                                d[i] = d[i + 1] = d[i + 2] = g;
-                            }
-                            ctx.putImageData(img, 0, 0);
-                        }
-
-                        const jpegBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', jpegQuality));
-                        const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
-                        const embeddedImg = await outPdf.embedJpg(jpegBytes);
-
-                        const origViewport = page.getViewport({ scale: 1.0 });
-                        const outPage = outPdf.addPage([origViewport.width, origViewport.height]);
-                        outPage.drawImage(embeddedImg, {
-                            x: 0,
-                            y: 0,
-                            width: origViewport.width,
-                            height: origViewport.height
-                        });
+                    statusEl.textContent = `جاري ضغط الملف (${levelLabel})...`;
+                    statusEl.className = 'status-text status-ok';
+                    let compressedBytes = null, usedRaster = false;
+                    try {
+                        const r = await recompressPdfImages(new Uint8Array(arrayBuffer), LV, (i, n) => { statusEl.textContent = `جاري ضغط الصورة ${i} من ${n} (${levelLabel})...`; });
+                        compressedBytes = r.bytes;
+                    } catch (e) { console.warn('compress', e); }
+                    if ((!compressedBytes || compressedBytes.length > pdfFile.size * 0.9) && lvl === 'ultra' && pdfFile.size > 300 * 1024 && window.pdfjsLib) {
+                        try {
+                            const rb = await rasterCompressPdf(arrayBuffer, (i, n) => { statusEl.textContent = `ضغط إضافي: الصفحة ${i} من ${n}...`; });
+                            if (rb && (!compressedBytes || rb.length < compressedBytes.length)) { compressedBytes = rb; usedRaster = true; }
+                        } catch (e) { console.warn('raster', e); }
                     }
-
-                    const compressedBytes = await outPdf.save();
+                    if (!compressedBytes) compressedBytes = new Uint8Array(arrayBuffer);
                     if (lastCompressedBlobUrl) {
                         URL.revokeObjectURL(lastCompressedBlobUrl);
                     }
@@ -3296,7 +3367,7 @@
                         : '0.0';
 
                     document.getElementById('compressedPdfSummary').textContent =
-                        `المستوى: ${levelLabel} | الأصلي: ${formatBytes(pdfFile.size)} ← المضغوط: ${formatBytes(compressedBlob.size)} (توفير ${savingPercent}%)` + (alreadySmall ? ' — الملف أصلاً صغير ومضغوط، فرجّعنا لك الأصلي بدون تغيير حتى لا تقل الجودة.' : '');
+                        `المستوى: ${levelLabel} | الأصلي: ${formatBytes(pdfFile.size)} ← المضغوط: ${formatBytes(compressedBlob.size)} (توفير ${savingPercent}%)` + (alreadySmall ? ' — الملف أصلاً صغير ومضغوط، فرجّعنا لك الأصلي بدون تغيير حتى لا تقل الجودة.' : '') + (usedRaster ? ' — اتحوّلت الصفحات لصور لأقصى تصغير.' : '');
                     resultBox.classList.remove('hidden');
 
                     statusEl.textContent = 'تم ضغط ملف PDF وبدأ التحميل تلقائياً';
