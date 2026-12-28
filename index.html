@@ -1254,6 +1254,10 @@
             border-radius: 20px;
         }
 
+        .fixed-back-btn { position: fixed; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 900; min-height: 46px; padding: 0 20px; border-radius: 999px; border: 2px solid #1d4ed8; background: #fff; color: #1d4ed8; font: 800 16px/1 inherit; font-family: inherit; box-shadow: 0 6px 18px rgba(15,23,42,.25); cursor: pointer; }
+        .fixed-back-btn:active { transform: scale(.96); }
+        #appSection { padding-bottom: 84px; }
+        .cx3-btn { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; min-height: 44px; border-radius: 12px; background: #0b6bcb; color: #fff !important; font-weight: 800; text-decoration: none; }
         .hidden {
             display: none !important;
         }
@@ -1519,6 +1523,7 @@
 
     <!-- واجهة التطبيق الرئيسية -->
     <div id="appSection" class="app-wrapper hidden">
+        <button type="button" id="fixedBackBtn" class="fixed-back-btn" aria-label="رجوع">رجوع ←</button>
         <div class="topbar">
             <div class="user-info">
                 <span id="currentUserName">مستخدم</span>
@@ -3474,7 +3479,11 @@
                 empDbTab: 'tabBtnEmpDb'
             };
 
-            function switchTab(targetTab) {
+            let currentTabId = 'visitsTab';
+            const tabStack = [];
+            function switchTab(targetTab, fromBack) {
+                if (!fromBack && targetTab !== currentTabId) { tabStack.push(currentTabId); if (tabStack.length > 25) tabStack.shift(); }
+                currentTabId = targetTab;
                 Object.entries(tabMap).forEach(([tabId, btnId]) => {
                     document.getElementById(btnId).classList.toggle('active', tabId === targetTab);
                     document.getElementById(tabId).classList.toggle('hidden', tabId !== targetTab);
@@ -3487,6 +3496,18 @@
                 }
             }
 
+            /* زر الرجوع الثابت: يقفل النافذة المفتوحة، وإلا يرجّع للتبويب السابق، وإلا للزيارات، وإلا لأعلى الصفحة */
+            document.getElementById('fixedBackBtn').addEventListener('click', () => {
+                const sm = document.getElementById('scannerModal');
+                if (sm && !sm.classList.contains('hidden')) { document.getElementById('closeScannerBtn').click(); return; }
+                while (tabStack.length) {
+                    const t = tabStack.pop();
+                    const b = document.getElementById(tabMap[t]);
+                    if (t !== currentTabId && b && !b.classList.contains('hidden')) { switchTab(t, true); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+                }
+                if (currentTabId !== 'visitsTab') { switchTab('visitsTab', true); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
             document.getElementById('tabBtnVisits').addEventListener('click', () => switchTab('visitsTab'));
             document.getElementById('tabBtnRequests').addEventListener('click', () => switchTab('requestsTab'));
             document.getElementById('tabBtnCalc').addEventListener('click', () => switchTab('calcTab'));
@@ -3879,6 +3900,10 @@
                 } catch (_) { return ''; }
             }
 
+            /* لو عندك رابط 3CX Web Client اللي بيتصل برقم، حطه هنا وخلّي {num} مكان الرقم. لو سبته فاضي هيفتح الاتصال العادي (tel:) وتطبيق 3CX هو اللي يتولاه */
+            const CX3_URL_TEMPLATE = '';
+            function cx3Href(num) { return CX3_URL_TEMPLATE ? CX3_URL_TEMPLATE.replace('{num}', encodeURIComponent(num)) : 'tel:' + num; }
+
             function renderVisits() {
                 const filtered = getFilteredVisits();
                 document.getElementById('visitsCount').textContent = filtered.length;
@@ -3905,6 +3930,7 @@
                             <div class="visit-row"><span class="visit-key">نوع النشاط:</span> ${escapeHTML(v.activity_type || 'غير محدد')}</div>
                             <div class="visit-row"><span class="visit-key">نتيجة الزيارة:</span> ${escapeHTML(v.visit_result || 'غير محددة')}</div>
                             ${v.photo_url ? `<img src="${escapeHTML(v.photo_url)}" alt="صورة الزيارة" class="visit-photo">` : ''}
+                            ${isManager && cleanTel ? `<a href="${escapeHTML(cx3Href(cleanTel))}"${CX3_URL_TEMPLATE ? ' target="_blank" rel="noopener noreferrer"' : ''} class="cx3-btn">📞 اتصال 3CX</a>` : ''}
                             <div class="visit-card-actions">
                                 ${cleanTel ? `<a href="tel:${escapeHTML(cleanTel)}" class="reset-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:4px;">📞 اتصال</a>` : ''}
                                 ${waTel ? `<a href="https://wa.me/${escapeHTML(waTel)}" target="_blank" rel="noopener noreferrer" class="whatsapp-btn">واتساب</a>` : ''}

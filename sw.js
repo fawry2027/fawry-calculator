@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fawry-app-v16';
+const CACHE_NAME = 'fawry-app-v17';
 
 self.addEventListener('install', (e) => {
     self.skipWaiting();
