@@ -3902,7 +3902,21 @@
 
             /* لو عندك رابط 3CX Web Client اللي بيتصل برقم، حطه هنا وخلّي {num} مكان الرقم. لو سبته فاضي هيفتح الاتصال العادي (tel:) وتطبيق 3CX هو اللي يتولاه */
             const CX3_URL_TEMPLATE = '';
-            function cx3Href(num) { return CX3_URL_TEMPLATE ? CX3_URL_TEMPLATE.replace('{num}', encodeURIComponent(num)) : 'tel:' + num; }
+            function cx3Href(num) {
+                if (CX3_URL_TEMPLATE) return CX3_URL_TEMPLATE.replace('{num}', encodeURIComponent(num));
+                /* أندرويد: نفتح تطبيق 3CX نفسه مباشرة برقم العميل (package: com.tcx.sipphone14). لو التطبيق مش متسطب بيرجع للاتصال العادي */
+                if (/Android/i.test(navigator.userAgent)) {
+                    return 'intent://' + num + '#Intent;scheme=sip;action=android.intent.action.SENDTO;package=com.tcx.sipphone14;S.browser_fallback_url=' + encodeURIComponent('tel:' + num) + ';end';
+                }
+                if (isIOSDevice()) return 'tcxcallto://' + num;
+                return 'tel:' + num;
+            }
+            function isIOSDevice() { return /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
+            /* آيفون: لو 3CX ما فتحش بعد لحظة (الصفحة لسه ظاهرة) نرجع للاتصال العادي */
+            window.cx3Fallback = function(num) {
+                if (isIOSDevice() && !CX3_URL_TEMPLATE) setTimeout(() => { if (!document.hidden) window.location.href = 'tel:' + num; }, 1500);
+                return true;
+            };
 
             function renderVisits() {
                 const filtered = getFilteredVisits();
@@ -3930,7 +3944,7 @@
                             <div class="visit-row"><span class="visit-key">نوع النشاط:</span> ${escapeHTML(v.activity_type || 'غير محدد')}</div>
                             <div class="visit-row"><span class="visit-key">نتيجة الزيارة:</span> ${escapeHTML(v.visit_result || 'غير محددة')}</div>
                             ${v.photo_url ? `<img src="${escapeHTML(v.photo_url)}" alt="صورة الزيارة" class="visit-photo">` : ''}
-                            ${isManager && cleanTel ? `<a href="${escapeHTML(cx3Href(cleanTel))}"${CX3_URL_TEMPLATE ? ' target="_blank" rel="noopener noreferrer"' : ''} class="cx3-btn">📞 اتصال 3CX</a>` : ''}
+                            ${isManager && cleanTel ? `<a href="${escapeHTML(cx3Href(cleanTel))}"${CX3_URL_TEMPLATE ? ' target="_blank" rel="noopener noreferrer"' : ''} class="cx3-btn" onclick="return cx3Fallback('${escapeHTML(cleanTel)}')">📞 اتصال 3CX</a>` : ''}
                             <div class="visit-card-actions">
                                 ${cleanTel ? `<a href="tel:${escapeHTML(cleanTel)}" class="reset-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:4px;">📞 اتصال</a>` : ''}
                                 ${waTel ? `<a href="https://wa.me/${escapeHTML(waTel)}" target="_blank" rel="noopener noreferrer" class="whatsapp-btn">واتساب</a>` : ''}
